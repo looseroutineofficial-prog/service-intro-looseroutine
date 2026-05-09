@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>콘텐츠 자동화 시스템 — 대행사 수익 최적화 솔루션</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f6f6f2;
+  --surface:#ffffff;
+  --surface2:#f0f0ec;
+  --border:#e2e2dc;
+  --border2:#d0d0c8;
+  --green:#3a8a52;
+  --green-light:#edf7f0;
+  --green-dim:rgba(58,138,82,.12);
+  --amber:#b8861a;
+  --amber-light:#fdf6e3;
+  --amber-dim:rgba(184,134,26,.1);
+  --blue:#2e6db4;
+  --blue-light:#eaf2fc;
+  --blue-dim:rgba(46,109,180,.1);
+  --red:#c0392b;
+  --red-light:#fdf0ee;
+  --red-dim:rgba(192,57,43,.08);
+  --text:#1a1a22;
+  --muted:#6a6a7a;
+  --muted2:#b4b4c0;
+}
+html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text)}
+
+/* ── 섹션 ── */
+.deck{width:100%}
+.slide{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  padding:72px 100px 80px;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+
+/* ── 우측 고정 목차 ── */
+.side-nav{position:fixed;right:24px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:8px}
+.side-dot{width:8px;height:8px;border-radius:50%;background:var(--muted2);cursor:pointer;transition:.3s;border:none;padding:0}
+.side-dot:hover,.side-dot.on{background:var(--green);transform:scale(1.3)}
+.side-dot[title]:hover::after{content:attr(title);position:absolute;right:18px;top:50%;transform:translateY(-50%);background:var(--text);color:#fff;font-size:11px;padding:3px 8px;border-radius:6px;white-space:nowrap;font-family:'Noto Sans KR',sans-serif}
+
+/* ── 공통 ── */
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--green-light);border:1px solid rgba(58,138,82,.2);
+  color:var(--green);font-size:10px;font-weight:700;letter-spacing:.14em;
+  padding:5px 13px;border-radius:20px;text-transform:uppercase;
+  margin-bottom:16px;width:fit-content;
+}
+.tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.tag.red{background:var(--red-light);border-color:rgba(192,57,43,.18);color:var(--red)}.tag.red::before{background:var(--red)}
+.tag.amber{background:var(--amber-light);border-color:rgba(184,134,26,.2);color:var(--amber)}.tag.amber::before{background:var(--amber)}
+.tag.blue{background:var(--blue-light);border-color:rgba(46,109,180,.2);color:var(--blue)}.tag.blue::before{background:var(--blue)}
+
+h1.main{font-size:clamp(32px,4vw,58px);font-weight:900;line-height:1.12;letter-spacing:-.025em;color:var(--text)}
+h2.section{font-size:clamp(24px,2.8vw,42px);font-weight:700;line-height:1.18;letter-spacing:-.015em;color:var(--text)}
+.sub{color:var(--muted);font-size:clamp(13px,1.2vw,16px);line-height:1.8;margin-top:12px;font-weight:300}
+.hl{color:var(--green)}.hl-amber{color:var(--amber)}.hl-red{color:var(--red)}.hl-blue{color:var(--blue)}
+
+.grid{display:grid;gap:14px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:24px;transition:.2s;
+}
+.card:hover{border-color:rgba(58,138,82,.3);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card-icon{font-size:24px;margin-bottom:10px}
+.card-title{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--text)}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.65}
+
+.check-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.check-list li{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.6;color:var(--text)}
+.check-list li::before{content:'✓';color:var(--green);font-weight:700;font-size:12px;flex-shrink:0;margin-top:2px}
+
+.kpi-row{display:flex;gap:14px;margin-top:24px}
+.kpi{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.kpi .num{font-size:clamp(26px,3vw,46px);font-weight:900;color:var(--green);line-height:1}
+.kpi .unit{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
+
+/* ROI 테이블 */
+.roi-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:24px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.roi-table{width:100%;border-collapse:collapse;font-size:13px}
+.roi-table th{padding:12px 20px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface2)}
+.roi-table td{padding:13px 20px;border-bottom:1px solid var(--border);vertical-align:middle}
+.roi-table tr:last-child td{border-bottom:none}
+.col-label{color:var(--muted);font-size:12px;font-weight:500}
+.col-before{color:var(--red);font-weight:600}
+.col-after{color:var(--green);font-weight:700}
+
+/* 프로세스 플로우 */
+.biz-flow{display:flex;align-items:stretch;gap:0;margin-top:28px}
+.biz-step{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.biz-step .bico{font-size:22px;margin-bottom:7px}
+.biz-step .bname{font-size:13px;font-weight:700;margin-bottom:2px;color:var(--text)}
+.biz-step .btime{font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px}
+.biz-step .bdetail{font-size:11px;color:var(--muted);line-height:1.5}
+.biz-step.hl-step{border-color:rgba(58,138,82,.35);background:var(--green-light)}
+.biz-arrow{color:var(--muted2);font-size:18px;padding:0 7px;display:flex;align-items:center;flex-shrink:0}
+
+/* 칸반 */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px;flex:1;min-height:0}
+.kb-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.kb-header{padding:11px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;background:var(--surface2);flex-shrink:0}
+.kb-badge{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kb-title{font-size:11px;font-weight:700;letter-spacing:.05em}
+.kb-count{margin-left:auto;font-size:10px;color:var(--muted);background:var(--bg);padding:2px 7px;border-radius:10px;border:1px solid var(--border)}
+.kb-body{padding:9px;display:flex;flex-direction:column;gap:7px;flex:1;overflow:hidden}
+.kb-card{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:11px 12px}
+.kb-card-client{font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.kb-card-title{font-size:11px;font-weight:600;line-height:1.4;margin-bottom:5px;color:var(--text)}
+.kb-card-meta{font-size:10px;color:var(--muted)}
+.kb-card-bar{height:3px;border-radius:2px;margin-top:7px;background:var(--border)}
+.kb-card-bar-fill{height:3px;border-radius:2px;margin-top:-3px}
+
+/* 이미지 매핑 */
+.img-map-row{display:flex;align-items:center;gap:0;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:12px}
+.imt-type{width:76px;color:var(--muted);font-size:11px;flex-shrink:0;font-weight:500}
+.imt-arrow{color:var(--muted2);padding:0 10px;flex-shrink:0}
+.imt-name{flex:1;color:var(--text);font-size:11px}
+.imt-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:8px;flex-shrink:0;margin-left:8px}
+
+/* S1 COVER */
+#s1{background:linear-gradient(135deg, #f6f6f2 0%, #eef7f1 100%)}
+#s1 .cover-grid{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;flex:1}
+#s1 .logo-mark{width:50px;height:50px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:24px;box-shadow:0 4px 16px rgba(58,138,82,.3)}
+#s1 .pill-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+#s1 .pill{background:var(--surface);border:1px solid var(--border);font-size:10px;color:var(--muted);padding:5px 12px;border-radius:20px;font-weight:500}
+
+/* S9 CTA */
+#s9{background:linear-gradient(135deg, #f6f6f2 0%, #eef7f1 100%)}
+#s9 .cta-wrap{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;flex:1}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ══ S1 개요 ══ -->
+<div class="slide active" id="s1">
+  <div class="cover-grid">
+    <div>
+      <div class="logo-mark">⚡</div>
+      <div class="tag">01 · 개요</div>
+      <h1 class="main">1인당 생산성<br><span class="hl">5배 향상</span><br>콘텐츠 자동화</h1>
+      <p class="sub">키워드 하나로 블로그·인스타·쇼츠를 동시 생성하는<br><strong style="color:var(--text)">대행사 전용 운영 시스템</strong></p>
+      <div class="pill-row">
+        <span class="pill">네이버 블로그</span>
+        <span class="pill">인스타그램 카드뉴스</span>
+        <span class="pill">YouTube Shorts</span>
+        <span class="pill">AI 이미지 자동 매핑</span>
+        <span class="pill">인간 최종 검수</span>
+      </div>
+    </div>
+
+    <!-- 실제 대시보드 스크린샷 -->
+    <div style="position:relative">
+      <img src="dash_main.png" style="width:100%;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.14);display:block;max-height:460px;object-fit:cover;object-position:top">
+      <div style="position:absolute;bottom:14px;left:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--green)">실제 운영 화면 · localhost:7789</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2 문제 ══ -->
+<div class="slide" id="s2">
+  <div class="tag red">02 · 문제</div>
+  <h2 class="section">인력 중심 운영의 한계<br><span class="hl-red">매출은 늘지만 수익은 제자리인 구조적 한계</span></h2>
+  <div class="grid grid-3" style="margin-top:24px">
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <div class="card-title">매출 성장이 이익으로 안 이어진다</div>
+      <div class="card-desc">클라이언트가 늘면 반드시 사람을 뽑아야 합니다. 수익이 늘어도 고정 인건비가 함께 늘어 마진율이 제자리입니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏱</div>
+      <div class="card-title">포스팅 1건에 담당자 4시간</div>
+      <div class="card-desc">리서치·글쓰기·이미지·업로드까지 전부 수동. 1명이 하루 2건이 한계. 클라이언트 10개면 팀 5명이 필요합니다.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📉</div>
+      <div class="card-title">담당자가 바뀌어도 무너지지 않는 표준화된 퀄리티</div>
+      <div class="card-desc">SEO 구조·톤앤매너·해시태그가 담당자마다 제각각. 시니어가 빠지면 퀄리티가 즉시 흔들립니다.</div>
+    </div>
+  </div>
+  <div style="margin-top:18px;padding:20px 24px;background:var(--surface);border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;gap:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)">
+    <div style="font-size:28px">💡</div>
+    <div>
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px">클라이언트 10개 ≠ 직원 10명이어야 합니다</div>
+      <div style="font-size:13px;color:var(--muted)">반복 제작 업무를 시스템이 처리하면, <span class="hl" style="font-weight:600">같은 팀으로 5배 이상의 클라이언트</span>를 수익성 있게 운영할 수 있습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S3 솔루션 ══ -->
+<div class="slide" id="s3">
+  <div class="tag">03 · 솔루션</div>
+  <h2 class="section">원소스 멀티유즈(OSMU)<br><span class="hl">1개 키워드 → 3개 채널 동시 점유</span></h2>
+  <div class="grid grid-3" style="margin-top:24px">
+    <div class="card" style="border-color:rgba(58,138,82,.25)">
+      <div class="card-icon">📝</div>
+      <div class="card-title">블로그 SEO HTML</div>
+      <div class="card-desc">상위 노출 구조로 자동 생성. 성분·효능·리뷰 데이터 자동 주입. AI 이미지 자동 배정. 포스팅 가이드 완성본 제공.</div>
+    </div>
+    <div class="card" style="border-color:rgba(58,138,82,.25)">
+      <div class="card-icon">📱</div>
+      <div class="card-title">인스타 카드뉴스</div>
+      <div class="card-desc">8장 슬라이드 스토리 구조 자동 초안. 텍스트 내용 기반 이미지 1:1 자동 배정. Instagram API 직접 업로드.</div>
+    </div>
+    <div class="card" style="border-color:rgba(58,138,82,.25)">
+      <div class="card-icon">🎬</div>
+      <div class="card-title">유튜브 쇼츠</div>
+      <div class="card-desc">블로그 기반 스크롤 영상 + AI 나레이션 + 자막 자동 생성. YouTube API 예약 업로드. 오전·야간 자동 분산.</div>
+    </div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="num">1개</div><div class="unit">키워드 입력</div></div>
+    <div class="kpi"><div class="num">3채널</div><div class="unit">동시 콘텐츠 발행</div></div>
+    <div class="kpi"><div class="num">15분</div><div class="unit">전체 완성 시간</div></div>
+    <div class="kpi"><div class="num">90%</div><div class="unit">반복 작업 자동 처리</div></div>
+  </div>
+</div>
+
+<!-- ══ S4 프로세스 ══ -->
+<div class="slide" id="s4">
+  <div class="tag blue">04 · 프로세스</div>
+  <h2 class="section">실무자 업무 90% 제거 워크플로우<br><span class="hl-blue">기획과 검수에만 집중하는 구조</span></h2>
+  <div class="biz-flow">
+    <div class="biz-step hl-step">
+      <div class="bico">📋</div>
+      <div class="bname">입력</div>
+      <div class="btime">1분</div>
+      <div class="bdetail">단 1분의 기획으로 시작되는<br><span style="color:var(--amber);font-size:10px">자동 생산 라인</span></div>
+    </div>
+    <div class="biz-arrow">→</div>
+    <div class="biz-step">
+      <div class="bico">🤖</div>
+      <div class="bname">AI 생성</div>
+      <div class="btime">15분</div>
+      <div class="bdetail">블로그·카드뉴스·이미지<br>전부 자동 완성</div>
+    </div>
+    <div class="biz-arrow">→</div>
+    <div class="biz-step hl-step">
+      <div class="bico">✅</div>
+      <div class="bname">검수</div>
+      <div class="btime">2분</div>
+      <div class="bdetail">대시보드 미리보기 확인<br><span style="color:var(--amber);font-size:10px">담당자 개입</span></div>
+    </div>
+    <div class="biz-arrow">→</div>
+    <div class="biz-step">
+      <div class="bico">🚀</div>
+      <div class="bname">자동 발행</div>
+      <div class="btime">즉시</div>
+      <div class="bdetail">3개 채널 동시 업로드<br>로그 자동 기록</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;margin-top:20px">
+    <div style="padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.04)">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--green);margin-bottom:7px">✓ 완전 자동</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.65">블로그 HTML · 카드뉴스 초안 · 이미지 매핑 · PNG 캡처 · 채널 업로드 · 업로드 로그</div>
+    </div>
+    <div style="padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.04)">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--amber);margin-bottom:7px">◐ 선택적 개입</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.65">카드뉴스 텍스트 수정 (필요 시만) · AI 이미지 생성 (프롬프트 자동 제공)</div>
+    </div>
+    <div style="padding:16px 18px;background:var(--green-light);border:1px solid rgba(58,138,82,.2);border-radius:12px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--green);margin-bottom:7px">👤 담당자 필수 (2단계만)</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.65">① 큐 시트 주제 입력 (1분)<br>② 대시보드 최종 승인 (2분)</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S5 통합 대시보드 ══ -->
+<div class="slide" id="s5">
+  <div class="tag">05 · 관리</div>
+  <h2 class="section">통합 관리 대시보드<br><span class="hl">생성부터 발행까지 전 과정을 한눈에</span></h2>
+  <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:18px;flex:1;align-items:start">
+    <div style="position:relative">
+      <img src="dash_main.png" style="width:100%;border-radius:13px;box-shadow:0 4px 20px rgba(0,0,0,.1);display:block;border:1px solid var(--border)">
+      <div style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:7px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--muted)">큐 리스트 · 전체 현황</div>
+    </div>
+    <div style="position:relative">
+      <img src="dash_cardnews.png" style="width:100%;border-radius:13px;box-shadow:0 4px 20px rgba(0,0,0,.1);display:block;border:1px solid var(--border)">
+      <div style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:7px;padding:4px 10px;font-size:10px;font-weight:700;color:var(--amber)">카드뉴스 확인 패널</div>
+    </div>
+  </div>
+  <div style="display:none">
+    <div class="kb-col" style="display:none">
+      <div class="kb-header">
+        <div class="kb-badge" style="background:var(--blue)"></div>
+        <span class="kb-title" style="color:var(--blue)">생성 중</span>
+        <span class="kb-count">2</span>
+      </div>
+      <div class="kb-body">
+        <div class="kb-card">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#43 세포 에너지 30대 NMN</div>
+          <div class="kb-card-meta">블로그 · 카드뉴스 · 쇼츠</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--blue);width:60%"></div>
+        </div>
+        <div class="kb-card">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#42 NAD+ 음식 NMN</div>
+          <div class="kb-card-meta">블로그 생성 중</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--blue);width:25%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-header">
+        <div class="kb-badge" style="background:var(--amber)"></div>
+        <span class="kb-title" style="color:var(--amber)">검수 대기</span>
+        <span class="kb-count">2</span>
+      </div>
+      <div class="kb-body">
+        <div class="kb-card" style="border-color:rgba(184,134,26,.25);background:var(--amber-light)">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#41 저속노화 영양제 추천 NMN</div>
+          <div class="kb-card-meta">카드뉴스 8장 확인 필요</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--amber);width:100%"></div>
+        </div>
+        <div class="kb-card" style="border-color:rgba(184,134,26,.25);background:var(--amber-light)">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#40 피로회복 영양제 NMN</div>
+          <div class="kb-card-meta">블로그 이미지 확인</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--amber);width:100%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-header">
+        <div class="kb-badge" style="background:var(--green)"></div>
+        <span class="kb-title" style="color:var(--green)">발행 준비</span>
+        <span class="kb-count">1</span>
+      </div>
+      <div class="kb-body">
+        <div class="kb-card" style="border-color:rgba(58,138,82,.25);background:var(--green-light)">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#39 40대 기억력 감퇴 베타인 NMN 정</div>
+          <div class="kb-card-meta">승인 완료 · 업로드 중</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--green);width:80%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="kb-col">
+      <div class="kb-header">
+        <div class="kb-badge" style="background:var(--muted2)"></div>
+        <span class="kb-title" style="color:var(--muted)">발행 완료</span>
+        <span class="kb-count">38건+</span>
+      </div>
+      <div class="kb-body">
+        <div class="kb-card">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#38 NAD+ 음식 세포 에너지</div>
+          <div class="kb-card-meta" style="color:var(--green)">✓ 3채널 완료 · 어제</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--muted2);width:100%"></div>
+        </div>
+        <div class="kb-card">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#37 면역력 강화 비타민D</div>
+          <div class="kb-card-meta" style="color:var(--muted)">✓ 3채널 완료</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--muted2);width:100%"></div>
+        </div>
+        <div class="kb-card">
+          <div class="kb-card-client">루즈루틴</div>
+          <div class="kb-card-title">#36 수면 영양제 마그네슘</div>
+          <div class="kb-card-meta" style="color:var(--muted)">✓ 3채널 완료</div>
+          <div class="kb-card-bar"></div>
+          <div class="kb-card-bar-fill" style="background:var(--muted2);width:100%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6 신뢰 ══ -->
+<div class="slide" id="s6">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;height:100%">
+    <div>
+      <div class="tag amber">06 · 신뢰</div>
+      <h2 class="section">발행 사고 방지<br><span class="hl-amber">사고 방지를 위한<br>'최종 승인' 시스템</span></h2>
+      <p class="sub">AI는 제안하고, 결정은 사람이 합니다. 이 시스템은 <strong style="color:var(--text)">발행 권한을 항상 담당자가 갖도록</strong> 설계되어 있습니다.</p>
+      <ul class="check-list" style="margin-top:18px">
+        <li>생성된 콘텐츠는 <strong style="color:var(--text)">반드시 대시보드 검수 후</strong> 발행됩니다</li>
+        <li>카드뉴스 8장 전체 풀사이즈 미리보기 제공</li>
+        <li>텍스트·이미지 수정 후 즉시 재검수 가능</li>
+        <li>SEO 구조·해시태그·톤앤매너 규칙 고정 — 퀄리티 일관성 보장</li>
+        <li>업로드 로그 자동 기록 — 리포트 즉시 추출</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div style="position:relative">
+        <img src="dash_preview.png" style="width:100%;border-radius:13px;box-shadow:0 4px 24px rgba(0,0,0,.12);display:block;border:1px solid var(--border)">
+        <div style="position:absolute;bottom:12px;left:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);border:1px solid var(--border);border-radius:7px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--text)">실제 카드뉴스 미리보기 화면 — #39</div>
+      </div>
+      <div style="padding:13px 18px;background:var(--amber-light);border:1px solid rgba(184,134,26,.2);border-radius:11px;font-size:13px;color:var(--muted)">
+        💡 <strong style="color:var(--amber)">발행 버튼은 항상 담당자 손에</strong> 있습니다. 담당자가 이 화면에서 확인 후 승인해야만 발행됩니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S7 기술 — 이미지 매핑 ══ -->
+<div class="slide" id="s7">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;height:100%">
+    <div>
+      <div class="tag blue">07 · 기술</div>
+      <h2 class="section">비주얼 최적화<br><span class="hl-blue">문맥 기반 이미지<br>자동 매핑</span></h2>
+      <p class="sub">슬라이드 텍스트 내용을 분석해 가장 적합한 이미지를 자동으로 배정합니다. 이미지 선택에 시간을 쓸 필요가 없습니다.</p>
+      <ul class="check-list" style="margin-top:18px">
+        <li>텍스트의 문맥을 이해하여 가장 적합한 이미지를 1:1로 매핑</li>
+        <li>이미지 타입 자동 분류 — Lifestyle · Medical · Ingredient</li>
+        <li>슬라이드 유형별 최우선 이미지 타입 자동 선택</li>
+        <li>동일 이미지 최대 2회 사용 제한 — 다양성 보장</li>
+        <li>텍스트 수정 시 이미지 배정 자동 재계산</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div style="padding:18px;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)">
+        <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">슬라이드별 이미지 배정 결과 — #39</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div class="img-map-row">
+            <span class="imt-type">cover</span>
+            <span class="imt-arrow">→</span>
+            <span class="imt-name">40대 여성 집중·morning routine</span>
+            <span class="imt-badge" style="background:var(--green-light);color:var(--green)">스코어 6</span>
+          </div>
+          <div class="img-map-row">
+            <span class="imt-type">mechanism</span>
+            <span class="imt-arrow">→</span>
+            <span class="imt-name">NAD 대사경로 분자 구조</span>
+            <span class="imt-badge" style="background:var(--green-light);color:var(--green)">스코어 5</span>
+          </div>
+          <div class="img-map-row">
+            <span class="imt-type">product</span>
+            <span class="imt-arrow">→</span>
+            <span class="imt-name">NMN 파우더 클로즈업</span>
+            <span class="imt-badge" style="background:var(--green-light);color:var(--green)">스코어 8</span>
+          </div>
+          <div class="img-map-row">
+            <span class="imt-type">danger</span>
+            <span class="imt-arrow">→</span>
+            <span class="imt-name">베타인 분자 구조 (타입 매칭)</span>
+            <span class="imt-badge" style="background:var(--blue-light);color:var(--blue)">유사 이미지 대체 로직</span>
+          </div>
+          <div class="img-map-row">
+            <span class="imt-type">social</span>
+            <span class="imt-arrow">→</span>
+            <span class="imt-name">한국 여성 morning routine</span>
+            <span class="imt-badge" style="background:var(--green-light);color:var(--green)">스코어 4</span>
+          </div>
+        </div>
+      </div>
+      <div style="padding:13px 16px;background:var(--blue-light);border:1px solid rgba(46,109,180,.18);border-radius:11px;font-size:13px;color:var(--muted)">
+        💡 텍스트 <strong style="color:var(--blue)">적용</strong> 클릭 시 이미지 배정이 새 내용 기준으로 자동 재계산됩니다.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S8 ROI ══ -->
+<div class="slide" id="s8">
+  <div class="tag amber">08 · ROI</div>
+  <h2 class="section">수익성 개선 지표<br><span class="hl">순이익률 90% 개선, 고정비 감소</span></h2>
+  <div class="roi-wrap">
+    <table class="roi-table">
+      <thead>
+        <tr>
+          <th style="width:28%">구분</th>
+          <th style="color:var(--red)">기존 (인력 중심)</th>
+          <th style="color:var(--green)">도입 후 (자동화)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="col-label">콘텐츠 1건 제작 시간</td><td class="col-before">4시간</td><td class="col-after">15분 <span style="font-size:11px;color:var(--muted);font-weight:400">(94% 단축)</span></td></tr>
+        <tr><td class="col-label">담당자 1인 월간 관리 업체 수</td><td class="col-before">3~5개</td><td class="col-after">15~20개 <span style="font-size:11px;color:var(--muted);font-weight:400">(5배↑)</span></td></tr>
+        <tr><td class="col-label">콘텐츠 1건당 제작 원가</td><td class="col-before">5~8만원 (인건비)</td><td class="col-after">3,000~5,000원 <span style="font-size:11px;color:var(--muted);font-weight:400">(API 비용)</span></td></tr>
+        <tr><td class="col-label">비용 구조</td><td class="col-before">고정비 중심 (인건비)</td><td class="col-after">변동비 중심 (API 종량제)</td></tr>
+        <tr><td class="col-label">퀄리티 일관성</td><td class="col-before">담당자 역량에 의존</td><td class="col-after">SEO 구조·톤앤매너 고정</td></tr>
+        <tr><td class="col-label">야간·주말 발행</td><td class="col-before">불가</td><td class="col-after">자동 스케줄 (10시 · 22시)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:14px;padding:14px 22px;background:var(--green-light);border:1px solid rgba(58,138,82,.2);border-radius:12px;font-size:13px;color:var(--muted)">
+    💰 월 30건 발행 기준 · 신규 직원 채용 비용(월 350만원) 대비 <strong style="color:var(--green)">연간 약 4,000만원 이상 인건비 절감 효과</strong>
+  </div>
+</div>
+
+<!-- ══ S9 CTA ══ -->
+<div class="slide" id="s9">
+  <div class="cta-wrap">
+    <div class="tag" style="margin:0 auto 18px">09 · 문의</div>
+    <h1 class="main" style="text-align:center">귀사 전용<br><span class="hl">콘텐츠 생산 라인</span>을<br>구축해드립니다</h1>
+    <p class="sub" style="text-align:center;max-width:460px;margin:12px auto 0">실제 운영 데이터를 바탕으로 한<br>커스텀 세팅 및 도입 절차 안내</p>
+    <div style="display:flex;gap:12px;margin-top:26px;justify-content:center;flex-wrap:wrap">
+      <div style="text-align:center;padding:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">15분</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">콘텐츠 1건 완성</div>
+      </div>
+      <div style="text-align:center;padding:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">5배↑</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">1인당 관리 업체 수</div>
+      </div>
+      <div style="text-align:center;padding:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">연 4천만</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">인건비 절감 효과</div>
+      </div>
+      <div style="text-align:center;padding:16px 24px;background:var(--surface);border:1px solid var(--border);border-radius:13px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+        <div style="font-size:24px;font-weight:900;color:var(--green)">40회+</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">실운영 검증 완료</div>
+      </div>
+    </div>
+    <div style="margin-top:22px;padding:20px 34px;background:var(--surface);border:1px solid var(--border);border-radius:15px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:5px">커스텀 세팅 및 시연 문의</div>
+      <div style="font-size:17px;font-weight:700;color:var(--green)">azzselloo@gmail.com</div>
+    </div>
+    <p style="margin-top:14px;color:var(--muted);font-size:11px">실제 운영 중인 시스템 · 루즈루틴 인스타·블로그·YouTube 40회차 적용 완료</p>
+  </div>
+</div>
+
+<!-- ══ S10 APPENDIX ══ -->
+<div class="slide" id="s10">
+  <div class="tag blue">Appendix · 워크플로우 상세</div>
+  <h2 class="section" style="font-size:clamp(20px,2.2vw,32px)">n8n 자동화 파이프라인 — <span class="hl-blue">노드별 역할 정의</span></h2>
+  <p class="sub" style="margin-top:6px;margin-bottom:20px">Google Sheets 큐 → GPT → 로컬 HTML 저장까지 10개 노드의 실행 순서와 의미</p>
+
+  <!-- Row 1: 노드 1-5 -->
+  <div style="display:flex;align-items:stretch;gap:0;margin-bottom:8px">
+    <!-- 1 -->
+    <div style="flex:1;background:var(--amber-light);border:1px solid rgba(184,134,26,.25);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--amber);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">1</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">9·12·15시 트리거</div>
+      <div style="font-size:10px;color:var(--amber);font-weight:700;margin-bottom:5px">⏰ Schedule</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">0 0,3,6 * * *<br>하루 3회 자동 실행</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">→</div>
+    <!-- 2 -->
+    <div style="flex:1;background:var(--blue-light);border:1px solid rgba(46,109,180,.2);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">2</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">포스팅 큐 읽기</div>
+      <div style="font-size:10px;color:var(--blue);font-weight:700;margin-bottom:5px">📋 Google Sheets</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">상태='대기' 첫 번째 행<br>한 번에 하나씩만 처리</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">→</div>
+    <!-- 3 -->
+    <div style="flex:1;background:var(--red-light);border:1px solid rgba(192,57,43,.18);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">3</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">상태 → 진행중</div>
+      <div style="font-size:10px;color:var(--red);font-weight:700;margin-bottom:5px">🔒 Lock</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">즉시 상태 업데이트<br>중복 실행 방지</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">→</div>
+    <!-- 4 -->
+    <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--muted);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">4</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">데이터 준비</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:5px">📦 product_master.json</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">제품별 이미지·성분 데이터<br>NMN/글루타치온/레티놀 분기</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">→</div>
+    <!-- 5 -->
+    <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--muted);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">5</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">프롬프트 조합</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:5px">✍️ Prompt Builder</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">시스템 규칙 + 키워드 + 전략<br>40~70대 여성 · 모바일 최적화</div>
+    </div>
+  </div>
+
+  <!-- Row 1→2 연결 화살표 -->
+  <div style="display:flex;justify-content:flex-end;padding-right:calc(10% - 6px);color:var(--muted2);font-size:14px;margin-bottom:4px;letter-spacing:-1px">↓</div>
+
+  <!-- Row 2: 노드 10-6 (왼쪽→오른쪽, 6이 오른쪽 끝 → ↓ 아래에 6이 위치) -->
+  <div style="display:flex;align-items:stretch;gap:0">
+    <!-- 10 -->
+    <div style="flex:1;background:var(--blue-light);border:1px solid rgba(46,109,180,.2);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">10</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">상태 → HTML완료</div>
+      <div style="font-size:10px;color:var(--blue);font-weight:700;margin-bottom:5px">✅ Google Sheets</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">해당 행 상태 업데이트<br>다음 실행 시 자동 스킵</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">←</div>
+    <!-- 9 -->
+    <div style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--muted);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">9</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">슬랙 완료 알림</div>
+      <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:5px">💬 Slack</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">#posting 채널 발송<br>키워드·경로 포함</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">←</div>
+    <!-- 8 -->
+    <div style="flex:1;background:var(--green-light);border:1px solid rgba(58,138,82,.2);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">8</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">HTML 파일 저장</div>
+      <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">💾 Local FS</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">03-content/NN-키워드/ 저장<br>중복 시 덮어쓰기 스킵</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">←</div>
+    <!-- 7 -->
+    <div style="flex:1;background:var(--green-light);border:1px solid rgba(58,138,82,.2);border-radius:12px;padding:16px 12px;text-align:center">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">7</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">HTML 추출</div>
+      <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">🔍 Parse</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">```html 블록 제거<br>순수 HTML만 파싱</div>
+    </div>
+    <div style="color:var(--muted2);font-size:16px;padding:0 6px;display:flex;align-items:center;flex-shrink:0">←</div>
+    <!-- 6 -->
+    <div style="flex:1;background:var(--green-light);border:1px solid rgba(58,138,82,.35);border-radius:12px;padding:16px 12px;text-align:center;box-shadow:0 2px 10px rgba(58,138,82,.1)">
+      <div style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:11px;font-weight:700;margin-bottom:8px">6</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:5px">GPT HTML 생성</div>
+      <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px">🤖 OpenAI API</div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.5">GPT-4o · 8,000 토큰<br>타임아웃 120초</div>
+    </div>
+  </div>
+
+  <!-- 범례 + 요약 -->
+  <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <span style="width:10px;height:10px;border-radius:50%;background:var(--amber);display:inline-block"></span> 스케줄
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block"></span> Google Sheets
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block"></span> 중복 방지
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block"></span> AI 처리·저장
+    </div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)">
+      <span style="width:10px;height:10px;border-radius:50%;background:var(--muted);display:inline-block"></span> 데이터 가공
+    </div>
+    <div style="margin-left:auto;padding:8px 16px;background:var(--green-light);border:1px solid rgba(58,138,82,.2);border-radius:10px;font-size:11px;color:var(--green);font-weight:700">
+      총 실행 시간 약 15분 · 완전 무인 자동화
+    </div>
+  </div>
+  <p style="margin-top:10px;font-size:10.5px;color:var(--muted);line-height:1.7">단순 생성을 넘어 예외 상황 처리 및 로그 기록까지 완료된 <strong style="color:var(--text)">상용 수준의 파이프라인</strong>입니다.</p>
+
+  <!-- 이후 단계: 이미지 → 업로드 -->
+  <div style="margin-top:14px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:12px">
+    <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">n8n 완료 이후 단계</div>
+    <div style="display:flex;align-items:center;gap:0;flex-wrap:nowrap">
+
+      <!-- 완료 뱃지 -->
+      <div style="flex-shrink:0;padding:7px 12px;background:var(--green-light);border:1px solid rgba(58,138,82,.25);border-radius:8px;font-size:10px;color:var(--green);font-weight:700">✅ HTML완료</div>
+      <div style="color:var(--muted2);font-size:13px;padding:0 8px;flex-shrink:0">→</div>
+
+      <!-- 이미지 생성 -->
+      <div style="flex:1;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">🎨 이미지 생성 <span style="font-size:9px;font-weight:500;color:var(--amber);background:var(--amber-light);border-radius:4px;padding:1px 5px;margin-left:4px">반자동</span></div>
+        <div style="font-size:9.5px;color:var(--muted);line-height:1.5">Midjourney로 생성 후<br>브랜드 톤 검수 및 선택</div>
+      </div>
+      <div style="color:var(--muted2);font-size:13px;padding:0 8px;flex-shrink:0">→</div>
+
+      <!-- 컨펌 -->
+      <div style="flex:1;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">🖼️ 이미지 적용</div>
+        <div style="font-size:9.5px;color:var(--muted);line-height:1.5">대시보드 컨펌 버튼으로<br>HTML에 자동 삽입</div>
+      </div>
+      <div style="color:var(--muted2);font-size:13px;padding:0 8px;flex-shrink:0">→</div>
+
+      <!-- 카드뉴스 -->
+      <div style="flex:1;padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:8px;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">🗂️ 카드뉴스 생성</div>
+        <div style="font-size:9.5px;color:var(--muted);line-height:1.5">블로그 콘텐츠 기반<br>SNS용 슬라이드 자동 생성</div>
+      </div>
+      <div style="color:var(--muted2);font-size:13px;padding:0 8px;flex-shrink:0">→</div>
+
+      <!-- 업로드 -->
+      <div style="flex:1;padding:8px 12px;background:var(--blue-light);border:1px solid rgba(46,109,180,.2);border-radius:8px;min-width:0">
+        <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:2px">🚀 멀티채널 업로드</div>
+        <div style="font-size:9.5px;color:var(--muted);line-height:1.5">블로그·인스타·유튜브<br>채널별 자동 발행</div>
+      </div>
+
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:var(--muted);line-height:1.6;padding-top:8px;border-top:1px solid var(--border)">
+      💡 브랜드 톤앤매너 유지를 위해 이미지 검수 단계를 두지만, AI 이미지 자동 선택 로직 적용 시 <strong style="color:var(--text)">완전 무인 자동화</strong>로 전환 가능합니다.
+    </div>
+  </div>
+</div>
+
+
+<!-- Appendix 2: 대시보드 시연 영상 -->
+<div class="slide" id="s11">
+  <div class="tag green">Appendix · 대시보드 시연</div>
+  <h2 class="section" style="font-size:clamp(20px,2.2vw,32px)">실제 작동 영상 — <span class="hl-green">4단계 워크플로우 시연</span></h2>
+  <p class="sub" style="margin-top:6px;margin-bottom:20px">HTML 확인부터 업로드 확인까지 담당자가 대시보드에서 처리하는 전체 흐름</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;height:calc(100% - 110px)">
+
+    <!-- 1 -->
+    <div style="background:var(--amber-light);border:1.5px solid rgba(184,134,26,.25);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:10px 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(184,134,26,.2)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;font-size:10px;font-weight:700;flex-shrink:0">1</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text)">HTML 확인 및 이미지 생성</span>
+      </div>
+      <video controls preload="metadata" style="width:100%;background:#000;display:block"
+        src="videos/video-1.mp4">
+      </video>
+      <div style="padding:10px 14px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid rgba(184,134,26,.15)">매일 오전 9시에 포스팅 컨텐츠와 이미지 프롬프트가 자동 생성됩니다.</div>
+    </div>
+
+    <!-- 2 -->
+    <div style="background:var(--blue-light);border:1.5px solid rgba(46,109,180,.2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:10px 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(46,109,180,.18)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;flex-shrink:0">2</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text)">이미지 다운로드 및 컨텐츠 컨펌</span>
+      </div>
+      <video controls preload="metadata" style="width:100%;background:#000;display:block"
+        src="videos/video-2.mp4">
+      </video>
+      <div style="padding:10px 14px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid rgba(46,109,180,.15)">생성된 이미지를 다운로드 받고 대시보드 확인 버튼을 누르면 이미지가 적용된 컨텐츠가 생성됩니다.</div>
+    </div>
+
+    <!-- 3 -->
+    <div style="background:var(--green-light);border:1.5px solid rgba(58,138,82,.2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:10px 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(58,138,82,.2)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:10px;font-weight:700;flex-shrink:0">3</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text)">카드뉴스 문구 수정</span>
+      </div>
+      <video controls preload="metadata" style="width:100%;background:#000;display:block"
+        src="videos/video-3.mp4">
+      </video>
+      <div style="padding:10px 14px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid rgba(58,138,82,.15)">수정하고 싶은 메시지가 있으면 Gemini/GPT 또는 직접 메시지를 새롭게 입력할 수 있습니다.</div>
+    </div>
+
+    <!-- 4 -->
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
+      <div style="padding:10px 14px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)">
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--muted);color:#fff;font-size:10px;font-weight:700;flex-shrink:0">4</span>
+        <span style="font-size:12px;font-weight:700;color:var(--text)">업로드 영상 확인</span>
+      </div>
+      <video controls preload="metadata" style="width:100%;background:#000;display:block"
+        src="videos/video-4.mp4">
+      </video>
+      <div style="padding:10px 14px;font-size:11px;color:var(--muted);line-height:1.6;border-top:1px solid var(--border)">업로드 버튼을 누르면 컨텐츠가 자동 업로드됩니다.</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:14px;padding:12px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:10px">
+    <span style="font-size:16px;flex-shrink:0">💡</span>
+    <p style="font-size:11.5px;color:var(--muted);line-height:1.7;margin:0">본 대시보드와 자동화 플로우는 클라이언트사의 브랜드·운영 환경에 맞게 커스텀 제작되며, 채널 연동 및 워크플로우 구성은 협의를 통해 자유롭게 조정 가능합니다.</p>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- 우측 고정 섹션 도트 -->
+<nav class="side-nav" id="sideNav"></nav>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const labels = ['개요','문제','솔루션','프로세스','관리','신뢰','기술','ROI','문의','Appendix','시연'];
+const nav = document.getElementById('sideNav');
+
+slides.forEach((s, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'side-dot';
+  btn.title = labels[i] || '';
+  btn.onclick = () => s.scrollIntoView({behavior:'smooth'});
+  nav.appendChild(btn);
+});
+
+const dots = nav.querySelectorAll('.side-dot');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting && e.intersectionRatio >= 0.5) {
+      const idx = Array.from(slides).indexOf(e.target);
+      dots.forEach((d,i) => d.classList.toggle('on', i === idx));
+    }
+  });
+}, {threshold: 0.5});
+
+slides.forEach(s => obs.observe(s));
+
+document.addEventListener('keydown', e => {
+  const cur = Array.from(dots).findIndex(d => d.classList.contains('on'));
+  if(e.key === 'ArrowDown' && cur < slides.length-1) slides[cur+1].scrollIntoView({behavior:'smooth'});
+  if(e.key === 'ArrowUp' && cur > 0) slides[cur-1].scrollIntoView({behavior:'smooth'});
+});
+</script>
+</body>
+</html>
